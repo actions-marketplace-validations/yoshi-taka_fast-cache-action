@@ -1,7 +1,7 @@
 # fast-cache-core in Blood
 
 A Blood port of the pure core logic of `fast-cache-action`, built with
-Blood 0.0.19. It lives beside the TypeScript sources so both can be compared.
+Blood 0.0.22. It lives beside the TypeScript sources so both can be compared.
 
 ## What is ported
 
@@ -103,10 +103,10 @@ Blood's own verification features are used on the port:
 
 ```sh
 export PATH="$HOME/.blood/bin:$PATH"
-blood test           # 62 tests
+blood test           # 69 tests
 blood test --fuzz 5s # fuzzes the property tests
 blood check
-blood lint           # one advice: bool params on get_cache_service_version (upstream shape)
+blood lint           # advice only: bool_param_flag, swappable_str_params, unused_fails
 ```
 
 The repository's own formal models (`formal/`) also pass in this worktree via

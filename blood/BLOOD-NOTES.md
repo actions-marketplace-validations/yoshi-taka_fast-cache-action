@@ -3,6 +3,16 @@
 What we learned porting fast-cache-action to Blood 0.0.19. Errors are the
 compiler's own wording where quoted.
 
+## Upgrading to 0.0.22
+
+- The source ported under 0.0.19 needed no code changes. `blood pkg update`
+  repinned the bundled packages (`http`, `schedule`, `tar`, `tls`, `tls.io`,
+  `verify`) to the v0.0.22 tag commit in `package.lock`; `blood pkg fetch`
+  re-verifies their hashes.
+- `blood check`, `blood test` (69 passed), `blood lint`, and `blood build`
+  all pass on 0.0.22. The `api-diff` changes (`Stat.nlink`, `HpackError`
+  `WorkLimit`, `priv` field reads) do not touch this port.
+
 ## Project setup
 
 - `blood new app --lib` makes `package.blood` + `lib.blood`. A manifest needs
