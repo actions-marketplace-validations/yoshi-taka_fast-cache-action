@@ -1,0 +1,198 @@
+name: Blood
+
+on:
+  push:
+    branches: [blood-port]
+    paths:
+      - "blood/**"
+      - ".github/workflows/blood.yml"
+  pull_request:
+    paths:
+      - "blood/**"
+      - ".github/workflows/blood.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  blood:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+      - name: Install Blood
+        run: |
+          curl -fsSLO https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.sh
+          sh install.sh
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+      - name: Start the local cache service with a TLS certificate
+        run: |
+          mkdir -p /tmp/fca-tls
+          cd /tmp/fca-tls
+          printf '[req]\ndistinguished_name=dn\nx509_extensions=san\nprompt=no\n[dn]\nCN=localhost\n[san]\nsubjectAltName=DNS:localhost,IP:127.0.0.1\n' > openssl.cnf
+          openssl req -x509 -newkey rsa:2048 -keyout key.pem -out cert.pem -days 2 -nodes -config openssl.cnf
+          cd "$GITHUB_WORKSPACE/blood"
+          nohup bun bench/mock-server.ts > /tmp/mock.log 2>&1 &
+          for i in $(seq 1 50); do
+            if curl -sf http://127.0.0.1:18731/hello > /dev/null; then exit 0; fi
+            sleep 0.2
+          done
+          cat /tmp/mock.log
+          exit 1
+      - name: Test, check and lint
+        working-directory: blood
+        run: |
+          blood pkg fetch
+          blood test
+          blood check
+          blood lint
+      - name: Cross-compile release binaries
+        working-directory: blood
+        run: |
+          set -euo pipefail
+          build() {
+            blood build --target "$1" -o "bin/$2"
+            ls -la "bin/$2"
+          }
+          build macos-arm64 fast-cache-macos-arm64
+          build macos-x64 fast-cache-macos-x64
+          build linux-x64 fast-cache-linux-x86_64
+          build linux-arm64 fast-cache-linux-arm64
+          build windows-x64 fast-cache-windows-x64.exe
+          build windows-arm64 fast-cache-windows-arm64.exe
+
+  composite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+      - name: Install Blood
+        run: |
+          curl -fsSLO https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.sh
+          sh install.sh
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+      - name: Build the binary the composite action selects
+        working-directory: blood
+        run: |
+          blood pkg fetch
+          blood build -o bin/fast-cache-linux-x86_64
+      - name: Start the local cache service
+        run: |
+          cd blood
+          nohup bun bench/mock-server.ts > /tmp/mock.log 2>&1 &
+          for i in $(seq 1 50); do
+            if curl -sf http://127.0.0.1:18731/hello > /dev/null; then exit 0; fi
+            sleep 0.2
+          done
+          cat /tmp/mock.log
+          exit 1
+      - name: Prepare a tree
+        run: mkdir -p tree/sub && echo hello > tree/a.txt && echo world > tree/sub/b.txt
+      - id: miss
+        uses: ./blood
+        env:
+          ACTIONS_CACHE_URL: http://127.0.0.1:18731
+          ACTIONS_RUNTIME_TOKEN: test-token
+        with:
+          path: tree
+          key: ci-composite-key
+      - name: A miss leaves cache-hit unset
+        run: test -z "${{ steps.miss.outputs.cache-hit }}"
+      - uses: ./blood/save
+        env:
+          ACTIONS_CACHE_URL: http://127.0.0.1:18731
+          ACTIONS_RUNTIME_TOKEN: test-token
+        with:
+          path: tree
+          key: ci-composite-key
+      - name: Delete the tree
+        run: rm -rf tree
+      - id: hit
+        uses: ./blood
+        env:
+          ACTIONS_CACHE_URL: http://127.0.0.1:18731
+          ACTIONS_RUNTIME_TOKEN: test-token
+        with:
+          path: tree
+          key: ci-composite-key
+      - name: The composite action restored the tree
+        run: |
+          test "${{ steps.hit.outputs.cache-hit }}" = "true"
+          test "$(cat tree/a.txt)" = "hello"
+          test "$(cat tree/sub/b.txt)" = "world"
+
+  live-save:
+    # Talks to the real GitHub cache service over TLS through the JS action
+    # shim, which gets the runner's ACTIONS_* environment. Its post step saves.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+      - name: Install Blood
+        run: |
+          curl -fsSLO https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.sh
+          sh install.sh
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+      - name: Build the Linux binary
+        working-directory: blood
+        run: |
+          blood pkg fetch
+          blood build -o bin/fast-cache-linux-x86_64
+      - name: Prepare a tree
+        run: mkdir -p tree/sub && echo hello > tree/a.txt && echo world > tree/sub/b.txt
+      - name: Restore (miss expected; the post step saves)
+        id: live
+        uses: ./blood/node
+        env:
+          BLOOD_DEBUG: "1"
+        with:
+          path: tree
+          key: blood-live-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: A miss is expected first
+        run: test -z "${{ steps.live.outputs.cache-hit }}"
+
+  live-restore:
+    # Separate job: the cache service needs a moment before an entry is visible.
+    needs: live-save
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+      - name: Install Blood
+        run: |
+          curl -fsSLO https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.sh
+          sh install.sh
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+      - name: Build the Linux binary
+        working-directory: blood
+        run: |
+          blood pkg fetch
+          blood build -o bin/fast-cache-linux-x86_64
+      - name: Restore from the real cache service over TLS
+        id: live
+        uses: ./blood/node
+        with:
+          path: tree
+          key: blood-live-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: The real service restored the tree
+        run: |
+          test "${{ steps.live.outputs.cache-hit }}" = "true"
+          test "$(cat tree/a.txt)" = "hello"
+          test "$(cat tree/sub/b.txt)" = "world"

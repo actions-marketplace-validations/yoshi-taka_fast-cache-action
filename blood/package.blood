@@ -1,0 +1,36 @@
+Package {
+    name: "fast_cache_core"
+    version: "0.1.0"
+    entry: "fast_cache_core.main"
+    deps: [
+        Dep { name: "tar", source: .Blood }
+        Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+    ]
+    test_deps: [Dep { name: "verify", source: .Blood }]
+    grants: [
+        Grant { via: ["http", "schedule"], caps: [.Clock] }
+        Grant { via: ["http", "tls"], caps: [.Fs] }
+        Grant { via: ["http", "tls.io"], caps: [.Fs, .Net] }
+    ]
+    ffi: Ffi {
+        symbols: ["ZSTD_*"]
+        common: Link {
+            c_sources: [
+                "vendor/zstd/common/debug.c",
+                "vendor/zstd/common/entropy_common.c",
+                "vendor/zstd/common/error_private.c",
+                "vendor/zstd/common/fse_decompress.c",
+                "vendor/zstd/common/pool.c",
+                "vendor/zstd/common/threading.c",
+                "vendor/zstd/common/xxhash.c",
+                "vendor/zstd/common/zstd_common.c",
+                "vendor/zstd/decompress/huf_decompress.c",
+                "vendor/zstd/decompress/zstd_ddict.c",
+                "vendor/zstd/decompress/zstd_decompress.c",
+                "vendor/zstd/decompress/zstd_decompress_block.c",
+            ]
+            include_dirs: ["vendor/zstd", "vendor/zstd/common", "vendor/zstd/decompress"]
+            c_flags: ["-DZSTD_LEGACY_SUPPORT=0", "-w"]
+        }
+    }
+}
