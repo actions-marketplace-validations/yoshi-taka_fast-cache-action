@@ -3,6 +3,17 @@
 What we learned porting fast-cache-action to Blood 0.0.19. Errors are the
 compiler's own wording where quoted.
 
+## Upgrading to 0.0.25
+
+- The source ported under 0.0.19 needed no code changes. `blood pkg update`
+  repinned the bundled packages (`http`, `schedule`, `tar`, `tls`, `tls.io`,
+  `verify`) to the v0.0.25 tag commit in `package.lock` and added `html`, a
+  new dependency of `http`; `blood pkg fetch` re-verifies their hashes.
+- `blood check`, `blood test` (69 passed, with the local mock server plus TLS
+  cert), `blood lint`, and `blood build` all pass on 0.0.25. The v0.0.24
+  migration renames (`ui`/`gpu`/`color`/`tokens`) do not touch this port, the
+  v0.0.25 `api-diff` has 0 removed/changed/added, and lint output is unchanged.
+
 ## Upgrading to 0.0.22
 
 - The source ported under 0.0.19 needed no code changes. `blood pkg update`

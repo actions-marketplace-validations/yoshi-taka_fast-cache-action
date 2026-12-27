@@ -1,7 +1,7 @@
 # fast-cache-core in Blood
 
 A Blood port of the pure core logic of `fast-cache-action`, built with
-Blood 0.0.22. It lives beside the TypeScript sources so both can be compared.
+Blood 0.0.25. It lives beside the TypeScript sources so both can be compared.
 
 ## What is ported
 
