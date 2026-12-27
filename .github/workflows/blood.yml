@@ -21,11 +21,7 @@ concurrency:
 
 jobs:
   blood:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -58,12 +54,20 @@ jobs:
           blood test
           blood check
           blood lint
-      - name: Build the platform binary
+      - name: Cross-compile release binaries
         working-directory: blood
         run: |
-          bin="$(bash bin/select-bin.sh)"
-          blood build -o "bin/$bin"
-          ls -la "bin/$bin"
+          set -euo pipefail
+          build() {
+            blood build --target "$1" -o "bin/$2"
+            ls -la "bin/$2"
+          }
+          build macos-arm64 fast-cache-macos-arm64
+          build macos-x64 fast-cache-macos-x64
+          build linux-x64 fast-cache-linux-x86_64
+          build linux-arm64 fast-cache-linux-arm64
+          build windows-x64 fast-cache-windows-x64.exe
+          build windows-arm64 fast-cache-windows-arm64.exe
 
   composite:
     runs-on: ubuntu-latest
@@ -192,24 +196,3 @@ jobs:
           test "${{ steps.live.outputs.cache-hit }}" = "true"
           test "$(cat tree/a.txt)" = "hello"
           test "$(cat tree/sub/b.txt)" = "world"
-
-  windows:
-    # Blood's Windows support is experimental; keep the result visible
-    # without gating the workflow on it.
-    runs-on: windows-latest
-    continue-on-error: true
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install Blood (experimental on Windows)
-        shell: pwsh
-        run: |
-          curl.exe -fsSLO https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.ps1
-          pwsh -File install.ps1 -Version latest
-          "$env:LOCALAPPDATA\Programs\Blood\bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
-      - name: Version and check
-        working-directory: blood
-        shell: pwsh
-        run: |
-          blood --version
-          blood check

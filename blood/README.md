@@ -60,17 +60,15 @@ without touching the system trust store.
 
 ## Distribution
 
-The Blood build is a native binary, so the action is a composite action plus
-one binary per platform; `bin/select-bin.sh` maps `uname` to
-`fast-cache-{macos-arm64,linux-x86_64,linux-arm64}`:
+The Blood build is a native binary per platform; `bin/select-bin.sh` maps
+`uname` to `fast-cache-{macos-arm64,macos-x64,linux-x86_64,linux-arm64,windows-x64.exe,windows-arm64.exe}`.
+CI runs on Linux and cross-compiles all six targets:
 
 - `action.yml` restores and publishes the three outputs; `save/action.yml`
   saves. Composite actions cannot have post steps, so saving is its own step
   with an explicit `if:`, mirroring the repository's `/restore` and `/save`
   sub-actions.
-- A Docker action was rejected: container actions only run on Linux runners,
-  while Blood also builds natively for macOS arm64.
-- Windows is experimental in Blood and is not packaged.
+- Windows binaries follow Blood's experimental Windows support.
 
 ## Fidelity notes
 

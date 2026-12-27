@@ -253,7 +253,7 @@ What this port ran into, and what was filed on `anomalyco/blood`:
 - Inner loop: `blood test`. Finish gate: `blood check` + `blood lint`
   (+ `blood build` for the entry point).
 - `blood test --fuzz 5s` fuzzes seeded property tests; `--seeds` sweeps them.
-- CI matrix (`.github/workflows/blood.yml`): install Blood, start the local
-  cache/TLS mock (`bench/mock-server.ts`), then test/check/lint/build on
-  Ubuntu and macOS, plus a composite-action job and a non-blocking Windows
-  probe. Windows has no Blood release archive today.
+- CI (`.github/workflows/blood.yml`) runs on Linux instances only: install
+  Blood, start the local cache/TLS mock (`bench/mock-server.ts`), then
+  test/check/lint and cross-compile the macOS/Linux/Windows arm64/x86_64
+  binaries, plus composite-action and live-service jobs.
