@@ -2,7 +2,7 @@ name: Blood
 
 on:
   push:
-    branches: [blood-port]
+    branches: [main]
     paths:
       - "blood/**"
       - ".github/workflows/blood.yml"
