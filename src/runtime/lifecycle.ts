@@ -1,5 +1,5 @@
 /**
- * Restore and save lifecycle for the cache action.
+ * Restore and save lifecycle for the fast cache action.
  *
  * This module owns the workflow-facing contract around the streaming cache
  * implementation: inputs, outputs, state, exact-match detection and the

@@ -26,7 +26,7 @@ stamp("entry");
 async function main(): Promise<void> {
   const mode = process.argv[2] ?? process.env["FAST_CACHE_MODE"] ?? "restore";
   if (mode !== "restore" && mode !== "restore-only") {
-    throw new Error(`Unknown cache action mode: ${mode}`);
+    throw new Error(`Unknown fast cache action mode: ${mode}`);
   }
   stamp("before runMain");
   metrics.begin();

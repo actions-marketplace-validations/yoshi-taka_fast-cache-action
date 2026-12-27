@@ -17,7 +17,7 @@ https://github.com/user-attachments/assets/df05b5ea-bb7c-4bac-b6af-9be471769de0
 ## Quick start
 
 After checking out your repository, cache npm downloads with the main
-action. `setup-bun` is optional for the cache action: it enables the faster
+action. `setup-bun` is optional for the fast cache action: it enables the faster
 Bun path. Skip it if Bun is already installed or if you want to use Node 24
 alone.
 

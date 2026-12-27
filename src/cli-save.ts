@@ -38,7 +38,7 @@ async function main(): Promise<void> {
   process.env["FAST_CACHE_FRAGMENT_READY"] = "1";
   const mode = process.argv[2] ?? process.env["FAST_CACHE_MODE"] ?? "save";
   if (mode !== "save" && mode !== "save-only") {
-    throw new Error(`Unknown cache action mode: ${mode}`);
+    throw new Error(`Unknown fast cache action mode: ${mode}`);
   }
   stamp("before runMain");
   metrics.begin();

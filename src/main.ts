@@ -31,7 +31,7 @@ export async function runMain(mode: RunMode): Promise<number> {
         await saveImpl(new NullStateProvider());
         break;
       default:
-        core.setFailed(`Unknown cache action mode: ${mode}`);
+        core.setFailed(`Unknown fast cache action mode: ${mode}`);
     }
   } finally {
     metrics.finish();
@@ -49,5 +49,5 @@ export function modeFromArgv(argv: string[] = process.argv): RunMode {
   ) {
     return value;
   }
-  throw new Error(`Unknown cache action mode: ${value}`);
+  throw new Error(`Unknown fast cache action mode: ${value}`);
 }
