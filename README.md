@@ -10,6 +10,10 @@ key and cache version match. [Real-service tests](.github/workflows/e2e-cache.ym
 verify that caches saved by either action can be restored by the other on
 Linux, macOS, and Windows (same OS).
 
+Watch how streaming speeds up cache restores and how to switch in one line (30 seconds).
+
+https://github.com/user-attachments/assets/df05b5ea-bb7c-4bac-b6af-9be471769de0
+
 ## Quick start
 
 After checking out your repository, cache npm downloads with the main
