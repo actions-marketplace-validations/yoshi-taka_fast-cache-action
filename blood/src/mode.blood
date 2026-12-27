@@ -23,7 +23,7 @@ pub struct UnknownMode {
 }
 
 pub fn UnknownMode.message(e: UnknownMode) -> str {
-    "Unknown cache action mode: ${e.value}"
+    "Unknown fast cache action mode: ${e.value}"
 }
 
 /// argv[2] wins over FAST_CACHE_MODE; the default is restore.

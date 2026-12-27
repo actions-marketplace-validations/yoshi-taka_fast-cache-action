@@ -1,7 +1,7 @@
 /**
  * Minimal GitHub Actions runtime.
  *
- * This replaces @actions/core with just the pieces the cache action needs.
+ * This replaces @actions/core with just the pieces the fast cache action needs.
  * Keeping it small matters: the bootstrap and compiled binary should not pull
  * a dependency tree in just to write a line to GITHUB_OUTPUT.
  */

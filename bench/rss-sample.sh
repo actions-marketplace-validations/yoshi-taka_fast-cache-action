@@ -1,5 +1,5 @@
 #!/bin/bash
-# Sample peak RSS of the cache action processes while a label is active.
+# Sample peak RSS of the fast cache action processes while a label is active.
 # Started detached (setsid) by the benchmark workflow; the label file is
 # switched by the timer steps around each measured action.
 dir=$1

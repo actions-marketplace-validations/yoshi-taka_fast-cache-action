@@ -372,7 +372,7 @@ fn extract_frames_stdin(root: str) -> u8 needs { std.sys.Host } {
 }
 
 fn unknown_mode(value: str) -> u8 needs { std.sys.Stdio } {
-    std.sys.Stdio.eprintln("Unknown cache action mode: $value")
+    std.sys.Stdio.eprintln("Unknown fast cache action mode: $value")
     2
 }
 

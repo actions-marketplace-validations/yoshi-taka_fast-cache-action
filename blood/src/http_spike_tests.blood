@@ -1,6 +1,6 @@
 namespace fast_cache_core
 
-// HTTP client spike: the cache action talks to the service over HTTP, so the
+// HTTP client spike: the fast cache action talks to the service over HTTP, so the
 // client request/response path must work in Blood. Loopback runs it in-process
 // against a tiny App, with no sockets.
 

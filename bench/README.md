@@ -1673,7 +1673,7 @@ within each VM. The primary timing includes the first scan and Make.
 For the first trial only, match block read locations to filesystem
 layout **after** the restore, so reading the layout does not pre-warm
 the metadata being studied. This diagnostic runs on disposable hosted
-runners; the cache action itself does not require tracing privileges.
+runners; the fast cache action itself does not require tracing privileges.
 
 [Run 49311019848](https://github.com/yoshi-taka/fast-cache-action/actions/runs/49311019848)
 passed all 36 scan, manifest and Make checks. On the ten Azure hosts,

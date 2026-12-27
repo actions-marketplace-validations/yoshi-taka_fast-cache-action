@@ -10,7 +10,7 @@ test "mode: argv wins over env, restore is the default" {
 test "mode: unknown values fail with the original message" {
     assert (try mode_from_argv(.Some("bogus"), .None)) is .Err(UnknownMode { .. })
     assert UnknownMode { value: "bogus" }.message() ==
-        "Unknown cache action mode: bogus"
+        "Unknown fast cache action mode: bogus"
 }
 
 test "mode names round-trip" {
